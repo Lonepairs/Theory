@@ -1,0 +1,264 @@
+# Fundamental-Invariant Neural Network (FI-NN)
+
+## 0. Read This First
+
+FI-NN is the minimal-descriptor version of PIP-NN. Both fit a global potential
+energy surface for a molecule or cluster, and both enforce permutation symmetry
+exactly. The difference is the input vector:
+
+- PIP-NN uses a **symmetrised polynomial basis** — complete but redundant, and
+  increasingly large as the molecule grows.
+- FI-NN uses a set of **fundamental invariants** (FIs) — a minimal homogeneous
+  generating set of the invariant ring. Every invariant is a polynomial in the
+  FIs, so nothing is lost, but the input dimension is as small as the symmetry
+  allows.
+
+The full model is then an ordinary feed-forward network on those inputs:
+
+$$
+\boxed{\;
+R^G=\mathbb R[\theta_1,\ldots,\theta_s],
+\qquad
+V(y)=\mathrm{NN}\bigl(\theta_1(y),\ldots,\theta_s(y)\bigr),
+\qquad
+\theta_j(g\cdot y)=\theta_j(y)
+\;}
+$$
+
+Here $R^G$ is the ring of polynomials invariant under the permutation group $G$
+of the identical nuclei, and $\theta_1,\ldots,\theta_s$ are the fundamental
+invariants. The abbreviation is also written **FINN** in some sources.
+
+## 1. Notation
+
+| Symbol | Meaning |
+|---|---|
+| $N$ | number of nuclei |
+| $r_{ij}$, $y_{ij}$ | internuclear distance and transformed (Morse) variable |
+| $m=N(N-1)/2$ | number of distance variables |
+| $G$ | permutation group of identical species, $\prod_\alpha S_{n_\alpha}$ |
+| $R=\mathbb R[y]$ | polynomial ring in the distance variables |
+| $R^G$ | invariant subring |
+| $\theta_j$ | fundamental invariants (minimal generating set) |
+| $p_i$ | primary invariants (algebraically independent) |
+| $q_\alpha$ | secondary invariants |
+| $s$ | number of fundamental invariants |
+| $|G|$ | order of the permutation group |
+| $d_j=\deg\theta_j$ | degree of a fundamental invariant |
+| $I$ | number of NN inputs (number of FIs retained) |
+| $J,K$ | widths of the two hidden layers |
+| $V$ | potential energy |
+
+## 2. From the invariant ring to fundamental invariants
+
+Section 3 of the
+[PIP note](permutation_invariant_polynomials.md) introduced the Hironaka
+decomposition
+
+$$
+R^G=\bigoplus_{\alpha=1}^{s} q_\alpha\,\mathbb R[p_1,\ldots,p_m],
+$$
+
+with $m$ algebraically independent primary invariants and a finite set of
+secondary invariants. That decomposition is a generating set, but not a minimal
+one: the secondary generators can be numerous and may contain redundancies.
+
+The **fundamental invariants** are a minimal set of homogeneous generators of
+$R^G$ as an algebra:
+
+$$
+R^G=\mathbb R[\theta_1,\ldots,\theta_s],
+$$
+
+with no proper subset generating the ring. Two facts matter:
+
+1. **Completeness.** Every PIP is a polynomial in the FIs. A network with enough
+   hidden units can therefore approximate any permutation-invariant PES — the
+   universal-approximation argument does not care that the input set is small,
+   only that it is complete.
+2. **Minimality.** The FIs are linearly independent as generators and remove the
+   redundancy of monomial symmetrisation. The input layer is as small as the
+   symmetry permits.
+
+Unlike the primary invariants, the FIs are **not algebraically independent** in
+general: they satisfy syzygies (polynomial relations among themselves). That is
+the price of minimality, and it is harmless for a neural network, which only
+needs the values, not a free polynomial basis.
+
+**A tiny example.** For triatomic $A_2B$ with distances $y_{12}$ (A–A),
+$y_{13},y_{23}$ (A–B), the swap of the two A atoms gives the invariant ring
+
+$$
+\mathbb R[y_{12},\,y_{13}+y_{23},\,y_{13}y_{23}],
+$$
+
+so three FIs suffice. The Hironaka presentation would use the same three here,
+but for larger molecules the minimal generating set is typically much smaller
+than a naive primary-plus-secondary list.
+
+## 3. Why minimality matters at scale
+
+The number of invariants grows steeply with the number of atoms and the maximum
+degree. Two different costs are involved:
+
+- **Generation cost** — finding the invariants (Gröbner bases, linear algebra
+  over the group).
+- **Evaluation cost** — computing the invariants at every MD step and feeding
+  them to the network.
+
+A redundant PIP basis inflates both. FI-NN attacks the second cost directly: if
+the input vector has $I$ components instead of $n_p\gg I$, the first weight
+matrix and every invariant evaluation shrink accordingly.
+
+The gain is largest for highly symmetric systems (many identical atoms), because
+$|G|=\prod_\alpha n_\alpha!$ grows factorially. That is also where the
+generation problem is hardest.
+
+## 4. Constructing fundamental invariants
+
+The classical construction uses computational invariant theory:
+
+1. **Reynolds operator.** For a finite group,
+   $$
+   \mathcal R(f)=\frac{1}{|G|}\sum_{g\in G} g\cdot f
+   $$
+   projects any polynomial onto $R^G$.
+2. **Gröbner basis / King's algorithm.** Work in the polynomial ring with the
+   action of $G$; a Gröbner basis of the ideal generated by the positive-degree
+   invariants yields a minimal homogeneous generating set. King's algorithm
+   produces the FIs directly, without first separating primary and secondary
+   invariants.
+3. **Truncation.** The full generating set can be enormous. In practice the
+   construction is truncated at total degree five or six, which keeps the input
+   dimension in the hundreds while retaining meV-level fitting accuracy for the
+   systems studied.
+
+The naive symmetrisation of monomials scales factorially with the number of
+identical atoms. Newer algorithms exploit the graph structure of the permutation
+action and reduce the generation cost to linear scaling in the number of
+identical atoms; this is what makes FIs practical for systems with ten or more
+atoms.
+
+## 5. FI-NN architecture and training
+
+The architecture is deliberately simple:
+
+$$
+\underbrace{\theta_1,\ldots,\theta_I}_{\text{FIs}}
+\;\longrightarrow\;
+\text{hidden layer }J
+\;\longrightarrow\;
+\text{hidden layer }K
+\;\longrightarrow\;
+V .
+$$
+
+Typical choices in the original work:
+
+| Item | Choice |
+|---|---|
+| activation | hyperbolic tangent in the hidden layers |
+| hidden layers | two |
+| output | total energy (one scalar) |
+| optimiser | Levenberg–Marquardt |
+| initialisation | multiple random starts; keep the best fits |
+| symmetry | exact, by construction of the inputs |
+
+Two training details are worth copying:
+
+- **Input scaling.** FI values span many orders of magnitude. Standardise each
+  input before training, or the Levenberg–Marquardt step is dominated by a few
+  large columns.
+- **Segmented fitting.** For a reaction with distinct channels, fit separate
+  networks in reactant, interaction, and product regions (or use different
+  truncation degrees), then blend. A single global fit of a rugged
+  multi-channel landscape often plateaus at a larger error.
+
+Reported performance in the original papers reaches the meV level for small
+reactive systems (OH$_3$, CH$_4$) and has been extended to gas-phase reactions
+with up to about fifteen atoms, including a 39-degree-of-freedom
+F$^-$ + C(CH$_3$)$_3$I system.
+
+## 6. Cost and completeness trade
+
+The FI construction is exact only if the generating set is complete. Truncating
+at degree $M$ discards high-degree invariants and can make two geometrically
+distinct configurations indistinguishable. The practical rule is:
+
+- increase $M$ until the fit residual stops improving;
+- test the descriptor on a pair of configurations that differ only in a
+  high-order angular correlation;
+- keep the retained set fixed and documented, because it is part of the model
+  definition.
+
+The same warning applies to PIPs: an incomplete set of low-order polynomials can
+miss configurations, and the resulting fit error is not a neural-network
+problem.
+
+## 7. Model structure
+
+| Item | Content |
+|---|---|
+| State space | One molecular stoichiometry; configurations modulo translation, rotation, and permutation |
+| Observable | Total energy; forces by differentiation |
+| Control parameters | Truncation degree $M$, number of retained FIs $I$, hidden widths $J,K$, regularisation, training split |
+| Approximation chain | Finite-degree truncation of the invariant ring; finite NN width; finite ab initio data; optimisation to a local minimum |
+| Error terms | Truncation/incompleteness of the FI set; NN approximation error; statistical error; extrapolation error; reference electronic-structure error |
+| Failure criterion | Fit residual insensitive to added FIs; two distinct geometries share a descriptor; forces inconsistent with the energy gradient; MD energy drift |
+
+## 8. Failure modes
+
+| Symptom | Likely cause | Check |
+|---|---|---|
+| Training error plateaus at a large value | FI set too small or truncated too low | add degree, compare descriptor values on hard configurations |
+| Some geometries have identical inputs | incomplete invariant set | construct a pair differing only in a high-order correlation |
+| Long training time, poor convergence | unscaled inputs; local minima | standardise inputs; multiple restarts |
+| Good energies, unstable dynamics | overfitting or extrapolation; force labels missing | force MAE by class; NVE test |
+| Model cannot be reused for another molecule | global descriptor, one stoichiometry per fit | expected; use an atom-centred model for transferability |
+| FI generation becomes the bottleneck | factorial scaling of naive symmetrisation | use structure-aware generation; truncate |
+
+## 9. Checklist
+
+- [ ] stoichiometry, permutation group, and $|G|$ recorded
+- [ ] truncation degree and number of retained FIs recorded
+- [ ] completeness check on at least one hard configuration pair
+- [ ] input standardisation and network widths documented
+- [ ] energy and force errors, split by channel/geometry class
+- [ ] multiple random starts; report the spread, not only the best fit
+- [ ] bond-stretch and dissociation scan
+- [ ] NVE energy-conservation test if the PES will drive MD
+
+---
+
+## Relation
+
+- **[permutation_invariant_polynomials.md](permutation_invariant_polynomials.md)**
+  — the parent construction: monomial symmetrisation, Hironaka decomposition,
+  and PIP-NN.
+- **[mlip_family.md](mlip_family.md)** — atom-centred and equivariant potentials;
+  FI-NN is the global-descriptor branch.
+- **[equivariant_descriptors_spherical_harmonics.md](equivariant_descriptors_spherical_harmonics.md)**
+  — how the same permutation symmetry is handled in a local, equivariant
+  descriptor.
+
+## References
+
+- K. Shao, J. Chen, Z. Zhao, and D. H. Zhang, *Communication: Fitting potential
+  energy surfaces with fundamental invariant neural network*, J. Chem. Phys.
+  **145**, 071101 (2016).
+  [doi:10.1063/1.4961454](https://doi.org/10.1063/1.4961454)
+- K. Shao, J. Chen, Z. Zhao, and D. H. Zhang, *Fitting potential energy surfaces
+  with fundamental invariant neural network. II. Generating fundamental
+  invariants for molecular systems with up to ten atoms*, J. Chem. Phys.
+  **152**, 204307 (2020).
+  [doi:10.1063/5.0010104](https://doi.org/10.1063/5.0010104)
+- B. Fu and D. H. Zhang, *Accurate fundamental invariant-neural network
+  representation of ab initio potential energy surfaces*, Natl. Sci. Rev.
+  **10**, nwad321 (2023).
+  [doi:10.1093/nsr/nwad321](https://doi.org/10.1093/nsr/nwad321)
+- B. Jiang and H. Guo, *Permutation invariant polynomial neural network approach
+  to fitting potential energy surfaces*, J. Chem. Phys. **139**, 054112 (2013).
+  [doi:10.1063/1.4817187](https://doi.org/10.1063/1.4817187)
+- New algorithms for generating PIPs and FIs with linear scaling, J. Chem.
+  Theory Comput. (2025).
+  [doi:10.1021/acs.jctc.4c01447](https://doi.org/10.1021/acs.jctc.4c01447)

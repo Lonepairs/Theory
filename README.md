@@ -17,7 +17,7 @@ then used as a checklist while interpreting the result.
 | `01_DFT/` | Plane-wave basis, FFT grids, SCF and PAW |
 | `02_Interfaces/` | Slabs, charge analysis, interface electrostatics, RDF |
 | `03_MD_FreeEnergy/` | AIMD, NEB, REMD family, TI, umbrella sampling, PMF |
-| `04_MLIP/` | MLIP families, equivariant descriptors, active learning |
+| `04_MLIP/` | MLIP families, equivariant descriptors, PIP/FI-NN global PES fits, active learning |
 | `05_Validation/` | Cross-method and DFT error budgets |
 | `Math/Group_Theory/` | Group theory track, from axioms to representation theory |
 | `_scripts/`, `figures/` | Numerical checks and generated figures |
@@ -42,6 +42,7 @@ Every theory note follows the same skeleton, modelled on
 | How a surface/interface model is built | `surface_slab_model` → `interface_profiles` → `interface_electrostatics_work_function` |
 | How free energies are computed | `free_energy_overview` → `remd` → `t_remd` → `c_remd` → `slow_growth` → `blue_moon` |
 | What a machine-learned potential can and cannot do | `mlip_family` → `equivariant_descriptors_spherical_harmonics` → `mlip_validation_active_learning` |
+| How permutation symmetry is enforced in a global PES fit | `permutation_invariant_polynomials` → `fundamental_invariant_neural_network` |
 
 ## Index
 
@@ -88,6 +89,8 @@ Every theory note follows the same skeleton, modelled on
 | [mlip_family.md](04_MLIP/mlip_family.md) | MLIP principles: locality, equivariance, DPA vs MACE |
 | [equivariant_descriptors_spherical_harmonics.md](04_MLIP/equivariant_descriptors_spherical_harmonics.md) | Density expansion, power spectrum/bispectrum and ACE body order, local-frame gauges, DeepMD `se_e2_a` comparison, parity, and a numerical seven-property check |
 | [mlip_validation_active_learning.md](04_MLIP/mlip_validation_active_learning.md) | MLIP validation and active learning: error metrics, extrapolation, and query strategies |
+| [permutation_invariant_polynomials.md](04_MLIP/permutation_invariant_polynomials.md) | Global PIP fits: monomial symmetrisation, invariant ring, linear and neural-network regression |
+| [fundamental_invariant_neural_network.md](04_MLIP/fundamental_invariant_neural_network.md) | FI-NN: minimal invariant generators, FI construction, and network training |
 
 ### Validation and error budgets — `05_Validation/`
 
