@@ -1,0 +1,19 @@
+# Non-English variants
+*_zh.md
+
+# Backup copies
+*.bak*
+
+# PDF exports and sources
+*.pdf
+_pdf/
+
+# Editor project files
+*.tmu
+_tmu/
+
+# Caches
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
