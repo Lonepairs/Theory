@@ -1,17 +1,31 @@
-# Theory Notes — DFT, MD, Free Energy, and MLIPs
+# Theory Notes — DFT, MD, Free Energy, MLIPs, and Mathematics
 
 Method-level notes behind the computational chemistry in this project: how the
 mainstream electronic-structure, molecular-dynamics, free-energy, and
 machine-learned-potential methods work, what they assume, and how they fail.
+A separate mathematics track collects the group theory behind symmetry and
+representation arguments.
 
 These are working notes, not a textbook and not a software manual. Each file
 targets one method group and is written to be read before running the method,
 then used as a checklist while interpreting the result.
 
+## Layout
+
+| Path | Contents |
+|---|---|
+| `01_DFT/` | Plane-wave basis, FFT grids, SCF and PAW |
+| `02_Interfaces/` | Slabs, charge analysis, interface electrostatics, RDF |
+| `03_MD_FreeEnergy/` | AIMD, NEB, REMD family, TI, umbrella sampling, PMF |
+| `04_MLIP/` | MLIP families, equivariant descriptors, active learning |
+| `05_Validation/` | Cross-method and DFT error budgets |
+| `Math/Group_Theory/` | Group theory track, from axioms to representation theory |
+| `_scripts/`, `figures/` | Numerical checks and generated figures |
+
 ## How the notes are built
 
-Every note follows the same skeleton, modelled on
-[`plane_wave_expansion_vasp.md`](plane_wave_expansion_vasp.md):
+Every theory note follows the same skeleton, modelled on
+[`plane_wave_expansion_vasp.md`](01_DFT/plane_wave_expansion_vasp.md):
 
 1. **Read this first** — the whole idea in one page.
 2. **Notation** — every symbol defined once.
@@ -31,56 +45,67 @@ Every note follows the same skeleton, modelled on
 
 ## Index
 
-### Electronic structure and DFT
+### Electronic structure and DFT — `01_DFT/`
 
 | Note | What it explains |
 |---|---|
-| [plane_wave_expansion_vasp.md](plane_wave_expansion_vasp.md) | Plane-wave basis, Bloch's theorem, `ENCUT`, k-mesh |
-| [fft_in_vasp.md](fft_in_vasp.md) | FFT as the real/reciprocal bridge: grid choice, aliasing, `PREC`/`LREAL`, and why charge analysis depends on it |
-| [vasp_scf_paw.md](vasp_scf_paw.md) | SCF loop, PAW, pseudopotentials, smearing, convergence |
+| [plane_wave_expansion_vasp.md](01_DFT/plane_wave_expansion_vasp.md) | Plane-wave basis, Bloch's theorem, `ENCUT`, k-mesh |
+| [fft_in_vasp.md](01_DFT/fft_in_vasp.md) | FFT as the real/reciprocal bridge: grid choice, aliasing, `PREC`/`LREAL`, and why charge analysis depends on it |
+| [vasp_scf_paw.md](01_DFT/vasp_scf_paw.md) | SCF loop, PAW, pseudopotentials, smearing, convergence |
 
-### Structure, surfaces, and electrostatics
-
-| Note | What it explains |
-|---|---|
-| [surface_slab_model.md](surface_slab_model.md) | Surface slab construction: termination, thickness, vacuum, and dipole |
-| [geometry_optimization_vibrations.md](geometry_optimization_vibrations.md) | Geometry optimisation and vibrational verification: force criteria, imaginary modes, and artefacts |
-| [bader_charge.md](bader_charge.md) | Bader/QTAIM partition, charge conventions, and interface interpretation |
-| [charge_density_difference.md](charge_density_difference.md) | Charge-density difference: Δρ construction, sign conventions, NELECT conservation, VESTA rendering |
-| [interface_electrostatics_work_function.md](interface_electrostatics_work_function.md) | Interface electrostatics: work function, dipole corrections, and potential alignment |
-| [charged_interface_thermodynamics.md](charged_interface_thermodynamics.md) | Charged interfaces: potential referencing, pH dependence, and the computational hydrogen electrode |
-| [interface_profiles.md](interface_profiles.md) | Interface profiles: layer-resolved density, orientation, and interfacial excess quantities |
-| [rdf_structural_analysis.md](rdf_structural_analysis.md) | RDF normalization, coordination, structure factors, and interfaces |
-
-### Molecular dynamics and free energy
+### Structure, surfaces, and electrostatics — `02_Interfaces/`
 
 | Note | What it explains |
 |---|---|
-| [aimd.md](aimd.md) | AIMD integration, ensembles, thermostats, constraints, and statistical error |
-| [neb.md](neb.md) | NEB / CI-NEB: minimum energy path and saddle points |
-| [remd.md](remd.md) | Replica-exchange map: when to use T-REMD versus C-REMD |
-| [t_remd.md](t_remd.md) | Temperature replica exchange: detailed balance, momentum exchange, acceptance, ladder design |
-| [c_remd.md](c_remd.md) | Constrained/CV replica exchange, Blue-Moon force, TI, PMF, and project implementation |
-| [remd_and_free_energy.md](remd_and_free_energy.md) | T-REMD reweighting by T-WHAM/MBAR and PMF estimation |
-| [free_energy_overview.md](free_energy_overview.md) | Free-energy method decision guide: FEP, BAR/MBAR, TI, PMFs, and nonequilibrium work |
-| [slow_growth.md](slow_growth.md) | Thermodynamic integration, finite-rate slow growth, Jarzynski, and Crooks |
-| [blue_moon.md](blue_moon.md) | Constrained mean forces, Blue-Moon metric correction, and interface CVs |
-| [reaction_coordinate_umbrella_wham.md](reaction_coordinate_umbrella_wham.md) | Reaction coordinates, umbrella sampling, and WHAM/MBAR reconstruction |
+| [surface_slab_model.md](02_Interfaces/surface_slab_model.md) | Surface slab construction: termination, thickness, vacuum, and dipole |
+| [geometry_optimization_vibrations.md](02_Interfaces/geometry_optimization_vibrations.md) | Geometry optimisation and vibrational verification: force criteria, imaginary modes, and artefacts |
+| [bader_charge.md](02_Interfaces/bader_charge.md) | Bader/QTAIM partition, charge conventions, and interface interpretation |
+| [charge_density_difference.md](02_Interfaces/charge_density_difference.md) | Charge-density difference: Δρ construction, sign conventions, NELECT conservation, VESTA rendering |
+| [interface_electrostatics_work_function.md](02_Interfaces/interface_electrostatics_work_function.md) | Interface electrostatics: work function, dipole corrections, and potential alignment |
+| [charged_interface_thermodynamics.md](02_Interfaces/charged_interface_thermodynamics.md) | Charged interfaces: potential referencing, pH dependence, and the computational hydrogen electrode |
+| [interface_profiles.md](02_Interfaces/interface_profiles.md) | Interface profiles: layer-resolved density, orientation, and interfacial excess quantities |
+| [rdf_structural_analysis.md](02_Interfaces/rdf_structural_analysis.md) | RDF normalization, coordination, structure factors, and interfaces |
 
-### Machine-learned potentials
+### Molecular dynamics and free energy — `03_MD_FreeEnergy/`
 
 | Note | What it explains |
 |---|---|
-| [mlip_family.md](mlip_family.md) | MLIP principles: locality, equivariance, DPA vs MACE |
-| [equivariant_descriptors_spherical_harmonics.md](equivariant_descriptors_spherical_harmonics.md) | Density expansion, power spectrum/bispectrum and ACE body order, local-frame gauges, DeepMD `se_e2_a` comparison, parity, and a numerical seven-property check |
-| [mlip_validation_active_learning.md](mlip_validation_active_learning.md) | MLIP validation and active learning: error metrics, extrapolation, and query strategies |
+| [aimd.md](03_MD_FreeEnergy/aimd.md) | AIMD integration, ensembles, thermostats, constraints, and statistical error |
+| [neb.md](03_MD_FreeEnergy/neb.md) | NEB / CI-NEB: minimum energy path and saddle points |
+| [remd.md](03_MD_FreeEnergy/remd.md) | Replica-exchange map: when to use T-REMD versus C-REMD |
+| [t_remd.md](03_MD_FreeEnergy/t_remd.md) | Temperature replica exchange: detailed balance, momentum exchange, acceptance, ladder design |
+| [c_remd.md](03_MD_FreeEnergy/c_remd.md) | Constrained/CV replica exchange, Blue-Moon force, TI, PMF, and project implementation |
+| [remd_and_free_energy.md](03_MD_FreeEnergy/remd_and_free_energy.md) | T-REMD reweighting by T-WHAM/MBAR and PMF estimation |
+| [free_energy_overview.md](03_MD_FreeEnergy/free_energy_overview.md) | Free-energy method decision guide: FEP, BAR/MBAR, TI, PMFs, and nonequilibrium work |
+| [slow_growth.md](03_MD_FreeEnergy/slow_growth.md) | Thermodynamic integration, finite-rate slow growth, Jarzynski, and Crooks |
+| [blue_moon.md](03_MD_FreeEnergy/blue_moon.md) | Constrained mean forces, Blue-Moon metric correction, and interface CVs |
+| [reaction_coordinate_umbrella_wham.md](03_MD_FreeEnergy/reaction_coordinate_umbrella_wham.md) | Reaction coordinates, umbrella sampling, and WHAM/MBAR reconstruction |
 
-### Validation and error budgets
+### Machine-learned potentials — `04_MLIP/`
 
 | Note | What it explains |
 |---|---|
-| [cross_method_validation.md](cross_method_validation.md) | Cross-method agreement: what convergence across methods does and does not prove |
-| [dft_model_validation.md](dft_model_validation.md) | DFT model validation: functional choice, dispersion, and error budgets for water/metal interfaces |
+| [mlip_family.md](04_MLIP/mlip_family.md) | MLIP principles: locality, equivariance, DPA vs MACE |
+| [equivariant_descriptors_spherical_harmonics.md](04_MLIP/equivariant_descriptors_spherical_harmonics.md) | Density expansion, power spectrum/bispectrum and ACE body order, local-frame gauges, DeepMD `se_e2_a` comparison, parity, and a numerical seven-property check |
+| [mlip_validation_active_learning.md](04_MLIP/mlip_validation_active_learning.md) | MLIP validation and active learning: error metrics, extrapolation, and query strategies |
+
+### Validation and error budgets — `05_Validation/`
+
+| Note | What it explains |
+|---|---|
+| [cross_method_validation.md](05_Validation/cross_method_validation.md) | Cross-method agreement: what convergence across methods does and does not prove |
+| [dft_model_validation.md](05_Validation/dft_model_validation.md) | DFT model validation: functional choice, dispersion, and error budgets for water/metal interfaces |
+
+## Mathematics
+
+The `Math/` tree holds the mathematical background used by the method notes.
+It currently contains a complete group-theory sequence:
+
+- [Group Theory index](Math/Group_Theory/00_Index.md) — axioms and examples,
+  subgroups and cosets, homomorphisms and quotients, group actions, products,
+  finite groups, abelian/solvable/nilpotent groups, free groups and
+  presentations, representation theory, applications, problem sets, references,
+  and a chemistry-intersection track.
 
 ## Scripts and figures
 
@@ -103,7 +128,8 @@ python _scripts/plot_equivariant_descriptor_pipeline.py
 
 ## Conventions
 
-- Written in English; Chinese translations are kept out of the repository.
+- Theory notes are written in English; a few mathematics notes keep Chinese
+  annotations.
 - Every symbol appears in the notation table of the file where it is used.
 - Formulas that matter get a box; intermediate formulas do not.
 - A note ends with a checklist, not a summary: a summary restates, a checklist
