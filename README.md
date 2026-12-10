@@ -1,26 +1,37 @@
 # Theory Notes — DFT, MD, Free Energy, MLIPs, and Mathematics
 
-Method-level notes behind the computational chemistry in this project: how the
-mainstream electronic-structure, molecular-dynamics, free-energy, and
-machine-learned-potential methods work, what they assume, and how they fail.
-A separate mathematics track collects the group theory behind symmetry and
-representation arguments.
+Method-level notes behind the computational chemistry in this project: what the
+mainstream electronic-structure, molecular-dynamics, free-energy, kinetics, and
+machine-learned-potential methods actually compute, which approximations they
+introduce, and how they fail. A separate mathematics track develops the group
+theory and representation theory used in symmetry arguments.
 
 These are working notes, not a textbook and not a software manual. Each file
 targets one method group and is written to be read before running the method,
-then used as a checklist while interpreting the result.
+then used as a checklist while interpreting the result. The emphasis is on
+assumptions, error budgets, and observable failure modes rather than on
+workflow recipes. The notes are cross-linked; if you want a route through the
+material rather than a file list, start with [Where to start](#where-to-start).
+
+The repository is self-contained: all notes are Markdown, equations are written
+in LaTeX, and the few numerical checks use standard scientific Python.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `01_DFT/` | Plane-wave basis, FFT grids, SCF and PAW |
-| `02_Interfaces/` | Slabs, charge analysis, interface electrostatics, RDF |
-| `03_MD_FreeEnergy/` | AIMD, NEB, REMD family, TI, umbrella sampling, PMF |
-| `04_MLIP/` | MLIP families, equivariant descriptors, PIP/FI-NN global PES fits, PINN and EANN, active learning |
-| `05_Validation/` | Cross-method and DFT error budgets |
+| `01_DFT/` | Plane-wave basis, FFT grids, SCF and PAW: how a DFT calculation is discretised |
+| `02_Interfaces/` | Slab construction, geometry and vibrations, Bader/charge analysis, work function and dipole corrections, charged interfaces, constant-potential DFT, profiles and RDF |
+| `03_MD_FreeEnergy/` | AIMD, NEB, the REMD family, free-energy estimators, sampling algorithms (umbrella, metadynamics/WTMetaD, OPES, REMD, TPS), and kMC |
+| `04_MLIP/` | MLIP families, equivariant descriptors, SOAP/GAP, message-passing networks, PIP/FI-NN/PINN/EANN, spin-aware models, training targets, and active learning |
+| `05_Validation/` | Cross-method validation and DFT error budgets |
 | `Math/Group_Theory/` | Group theory track, from axioms to representation theory |
 | `_scripts/`, `figures/` | Numerical checks and generated figures |
+
+The directory names are organisational, not a required reading order. A note in
+`03_MD_FreeEnergy/` may depend on a DFT convention from `01_DFT/`, and an MLIP
+note may send you back to the interface or validation material. Follow the
+cross-links at the end of each note when the boundary is not obvious.
 
 ## How the notes are built
 
@@ -30,9 +41,12 @@ Every theory note follows the same skeleton, modelled on
 1. **Read this first** — the whole idea in one page.
 2. **Notation** — every symbol defined once.
 3. **Derivation or mechanism** — why it works, not just what it does.
-4. **Model structure / failure modes** — assumptions, error sources, and the
-   symptoms that reveal them.
-5. **Checklist** — what to record when actually running the method.
+4. **Model structure** — state space, observables, control parameters, and the
+   approximation chain.
+5. **Failure modes** — assumptions, error sources, and the symptoms that reveal
+   them.
+6. **Checklist** — what to record when actually running the method.
+7. **Relation and references** — where the note sits and what to read next.
 
 ## Where to start
 
