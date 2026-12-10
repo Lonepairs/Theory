@@ -271,6 +271,8 @@ MACE's finite correlation order is related to a body-order expansion but is not 
 - **[equivariant_descriptors_spherical_harmonics.md](equivariant_descriptors_spherical_harmonics.md)** —— harmonic features, Wigner rotations, CG coupling, and parity.
 - **[permutation_invariant_polynomials.md](permutation_invariant_polynomials.md)** —— 全局 PES 的排列不变多项式基与 PIP-NN。
 - **[fundamental_invariant_neural_network.md](fundamental_invariant_neural_network.md)** —— 最小不变生成元版本，FI-NN。
+- **[physically_informed_neural_network.md](physically_informed_neural_network.md)** —— 网络预测键级势参数，用物理势约束外推。
+- **[embedded_atom_neural_network.md](embedded_atom_neural_network.md)** —— 用 GTO 密度向量替代显式角度对称函数。
 - **[mlip_validation_active_learning.md](mlip_validation_active_learning.md)** —— 家族介绍
   之后必须问"怎么验"。
 - **[dft_model_validation.md](../05_Validation/dft_model_validation.md)** —— MLIP 的误差建立在 DFT 误差之上，
