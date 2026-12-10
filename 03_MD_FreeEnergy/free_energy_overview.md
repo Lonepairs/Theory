@@ -192,6 +192,8 @@ For an isolated small molecule, the reference state and alchemical endpoint are 
 ## Relation
 
 - 这是**决策入口**。先读这篇判断该用哪种方法，再进对应的专题。
+- **[sampling_algorithms.md](sampling_algorithms.md)** —— MD/MC、umbrella、metadynamics/WTMetaD、OPES、REMD、TPS 的总地图。
+- **[kinetic_monte_carlo.md](kinetic_monte_carlo.md)** —— 当问题是长时间动力学或速率，而不是平衡自由能时，转向 kMC。
 - **[slow_growth.md](slow_growth.md)** / **[reaction_coordinate_umbrella_wham.md](reaction_coordinate_umbrella_wham.md)** /
   **[blue_moon.md](blue_moon.md)** / **[remd_and_free_energy.md](remd_and_free_energy.md)** —— 四条具体路径。
 - **[remd.md](remd.md)** —— 副本交换在自由能问题里的位置。

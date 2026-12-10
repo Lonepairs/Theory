@@ -434,6 +434,8 @@ The systematic version of the screen would use a complete invariant basis (SOAP/
 ## Relation
 
 - **[mlip_family.md](mlip_family.md)** — architecture families and the role of equivariant features in MLIPs.
+- **[message_passing_neural_network.md](message_passing_neural_network.md)** — how these features enter a graph message-passing model.
+- **[spin_aware_mlip.md](spin_aware_mlip.md)** — extending the same symmetry language to vector magnetic moments.
 - **[mlip_validation_active_learning.md](mlip_validation_active_learning.md)** — validation and active-learning checks for fitted potentials.
 - **[plane_wave_expansion_vasp.md](../01_DFT/plane_wave_expansion_vasp.md)** — DFT reference calculations that supply energies and forces.
 - **[../CDD/FINAL_REPORT.md](../CDD/FINAL_REPORT.md)** — the Pd–O descriptor screen (§4), the distance/ICOHP scaling, and the negative results discussed in §8.1.

@@ -269,6 +269,10 @@ MACE's finite correlation order is related to a body-order expansion but is not 
 ## Relation
 
 - **[equivariant_descriptors_spherical_harmonics.md](equivariant_descriptors_spherical_harmonics.md)** —— harmonic features, Wigner rotations, CG coupling, and parity.
+- **[kernel_potentials_soap_gap.md](kernel_potentials_soap_gap.md)** —— SOAP/GAP: the fixed-descriptor, Gaussian-process alternative to a learned network.
+- **[message_passing_neural_network.md](message_passing_neural_network.md)** —— graph message passing as a learned local descriptor.
+- **[spin_aware_mlip.md](spin_aware_mlip.md)** —— adding magnetic moments and torques to the geometry-only family.
+- **[training_targets_and_loss.md](training_targets_and_loss.md)** —— what the family is actually trained on, and how the loss is balanced.
 - **[permutation_invariant_polynomials.md](permutation_invariant_polynomials.md)** —— 全局 PES 的排列不变多项式基与 PIP-NN。
 - **[fundamental_invariant_neural_network.md](fundamental_invariant_neural_network.md)** —— 最小不变生成元版本，FI-NN。
 - **[physically_informed_neural_network.md](physically_informed_neural_network.md)** —— 网络预测键级势参数，用物理势约束外推。

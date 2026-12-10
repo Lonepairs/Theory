@@ -237,6 +237,9 @@ Verified: $$ pairs balanced, no nested $, all carets have a base.
 ## Relation
 
 - **[mlip_family.md](mlip_family.md)** —— 先有家族再谈验证。
+- **[kernel_potentials_soap_gap.md](kernel_potentials_soap_gap.md)** —— GP 方差作为主动学习的相对查询信号，以及它的校准陷阱。
+- **[training_targets_and_loss.md](training_targets_and_loss.md)** —— 验证误差取决于目标定义、归一化和损失权重。
+- **[message_passing_neural_network.md](message_passing_neural_network.md)** —— 图模型的过平滑、感受野和重建邻居表检查。
 - **[cross_method_validation.md](../05_Validation/cross_method_validation.md)** —— 主动学习选出的样本如何
   构成交叉验证的基准。
 - **[dft_model_validation.md](../05_Validation/dft_model_validation.md)** —— 参考数据的误差会原样传下去。

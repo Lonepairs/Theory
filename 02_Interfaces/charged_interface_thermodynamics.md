@@ -265,6 +265,8 @@ Verified: $$ pairs balanced, no nested $, all carets have a base.
 
 - **[interface_electrostatics_work_function.md](interface_electrostatics_work_function.md)** ——
   势参比的来源。
+- **[constant_potential_dft.md](constant_potential_dft.md)** —— 从固定电荷走到固定电位的
+  grand-canonical DFT、solvated jellium 和 JDFT。
 - **[surface_slab_model.md](surface_slab_model.md)** —— 带电平板的背景电荷处理。
 - **[dft_model_validation.md](../05_Validation/dft_model_validation.md)** —— 带电体系的模型误差比中性体系大，
   必须先划清数值与物理的界线。
